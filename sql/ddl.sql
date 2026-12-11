@@ -1,58 +1,64 @@
-create database if not exists ProgettoQuinta;
+CREATE DATABASE IF NOT EXISTS ProgettoQuinta
 
-CREATE TABLE IF NOT EXIST Citta (
-    ISTAT INT,
-    nome VARCHAR(30) NOT NULL,
+USE ProgettoQuinta;
+
+CREATE TABLE IF NOT EXISTS Citta (
+    ISTAT CHAR(6),
+    nome VARCHAR(50) NOT NULL,
     provincia CHAR(2) NOT NULL,
     regione VARCHAR(30) NOT NULL,
-    PRIMARY KEY(ISTAT);
+    PRIMARY KEY (ISTAT)
 );
 
-CREATE TABLE IF NOT EXIST Immobile (
-    id INT UNSIGNED AUTO_INCREMENT,
-    cod_riferimento CHAR(6) NOT NULL,
-    piano TINYINT NOT NULL,
-    numero_stanze TINYINT NOT NULL,
-    PRIMARY KEY(id);
-    // FK Tipo_immobile
-    // FK Via
-);
-
-
-CREATE TABLE IF NOT EXIST Tipo_immobile (
+CREATE TABLE IF NOT EXISTS Tipo_immobile (
     id INT UNSIGNED AUTO_INCREMENT,
     nome VARCHAR(30) NOT NULL,
-    categoria ENUM('abitazionE', 'ufficio', 'negozio') DEFAULT('abitazione'),
-    descrizione TEXT NOT NULL,
-    PRIMARY KEY(id);
+    categoria ENUM('abitazione', 'ufficio', 'negozio') DEFAULT 'abitazione',
+    descrizione TEXT,
+    PRIMARY KEY (id)
 );
 
-
-CREATE TABLE IF NOT EXIST Proprietario (
-    CF INT,
+CREATE TABLE IF NOT EXISTS Proprietario (
+    CF CHAR(16),
     nome VARCHAR(30) NOT NULL,
     cognome VARCHAR(30) NOT NULL,
     telefono VARCHAR(20) NOT NULL,
-    email VARCHAR(30),
-
-    primary key(CF);
+    email VARCHAR(100),
+    PRIMARY KEY (CF)
 );
 
 
-CREATE TABLE IF NOT EXIST Via (
-    nome VARCHAR(30),
-    max_num_civico INT NOT NULL,
-    lunghezza_KM INT,
-    // FK CITTA
-    primary key(id);
+CREATE TABLE IF NOT EXISTS Via (
+    nome VARCHAR(50),
+    max_num_civico SMALLINT UNSIGNED NOT NULL,
+    lunghezza_km DECIMAL(6,2),
+    citta_id CHAR(6) NOT NULL,
+    PRIMARY KEY (nome, citta_id),
+    CONSTRAINT fk_via_citta FOREIGN KEY (citta_id)  REFERENCES Citta(ISTAT)
 );
 
+CREATE TABLE IF NOT EXISTS Immobile (
+    id INT UNSIGNED AUTO_INCREMENT,
+    cod_riferimento CHAR(6) NOT NULL UNIQUE,
+    piano TINYINT NOT NULL,
+    numero_stanze TINYINT UNSIGNED NOT NULL,
+    immagine_url VARCHAR(500),
+    valore DECIMAL(12,2),
+    tipo_immobile_id INT UNSIGNED NOT NULL,
+    via_nome VARCHAR(50) NOT NULL,
+    via_citta CHAR(6) NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (tipo_immobile_id) REFERENCES Tipo_immobile(id),
+    FOREIGN KEY (via_nome, via_citta) REFERENCES Via(nome, citta_id)
+);
 
-
-CREATE TABLE IF NOT EXIST Proprietà (
-    quota_percentuale DECIMAL(3, 2) NOT NULL,
+CREATE TABLE IF NOT EXISTS Proprieta (
+    immobile_id INT UNSIGNED NOT NULL,
+    proprietario_id CHAR(16) NOT NULL,
+    quota_percentuale DECIMAL(5,2) NOT NULL,
     data_acquisto DATE NOT NULL,
-    // FK Immobile
-    // FK PROPRIETA
-    primary key(id);
+    PRIMARY KEY (immobile_id, proprietario_id),
+    CONSTRAINT chk_quota CHECK (quota_percentuale > 0 AND quota_percentuale <= 100),
+    FOREIGN KEY (immobile_id) REFERENCES Immobile(id),
+    FOREIGN KEY (proprietario_id) REFERENCES Proprietario(CF),
 );
