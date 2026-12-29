@@ -14,6 +14,6 @@ Caso studio n 6, Gestione di proprietà immobiliari: immobili di diverse tipolog
 
 
 ## Compiti svolti da ciascuno:
-- `Frotend`: Yassine Ouizzif
+- `Frontend`: Yassine Ouizzif
 - `Backend`: Mohamed Bakloul
 - `Documentazione`: Mohamed Bakloul
